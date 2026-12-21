@@ -1,0 +1,27 @@
+services:
+  primary:
+    build: .
+    ports: ["8080:8080"]
+    env_file: .env
+    environment:
+      DATABASE: /data/match.db
+      REDIS_URL: redis://bus:6379/0
+    volumes: [match:/data]
+    depends_on: [bus]
+    restart: unless-stopped
+  gateway:
+    build: .
+    ports: ["8081:8080"]
+    env_file: .env
+    environment:
+      DATABASE: /data/match.db
+      REDIS_URL: redis://bus:6379/0
+      PRIMARY_URL: http://primary:8080
+    volumes: [match:/data]
+    depends_on: [primary]
+    restart: unless-stopped
+  bus:
+    image: redis:7-alpine
+    restart: unless-stopped
+volumes:
+  match:
